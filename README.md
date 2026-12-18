@@ -24,7 +24,8 @@ Forked from [FLauncher](https://github.com/osrosal/flauncher) (originally by [et
 
 > [!NOTE]
 > **This fork adds live wallpaper support** on top of [the original LTvLauncher](https://github.com/leanbitlab-org/LtvLauncher): any installed Android live wallpaper app can play behind your apps. See [Live wallpapers](#live-wallpapers).
-> The download links below point to the original project's releases, which **don't** include this feature. Build this fork from source to get it.
+> To get it, download the APK from [this fork's releases](https://github.com/gaining/LtvLauncher/releases/latest). The download links further down point to the original project's releases, which **don't** include this feature.
+> This fork's APKs are signed with a different key from the official ones, so they can't install over the official app: uninstall it first, after exporting a backup from **Settings → System → Backup & Restore**, then restore it.
 
 <p align="center">
   <img src="docs/images/screenshot_1.png" width="18%" alt="Home screen"/>

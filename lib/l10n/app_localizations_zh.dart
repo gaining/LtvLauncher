@@ -495,6 +495,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get clockSize => '时钟大小';
+
+  @override
+  String get liveWallpaper => '动态壁纸';
+
+  @override
+  String get turnOffLiveWallpaper => '关闭动态壁纸';
+
+  @override
+  String get noLiveWallpapers => '未安装动态壁纸应用。';
+
+  @override
+  String get liveWallpaperUnsupported => '此设备无法设置动态壁纸。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -990,4 +1002,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get clockSize => '時鐘大小';
+
+  @override
+  String get liveWallpaper => '動態桌布';
+
+  @override
+  String get turnOffLiveWallpaper => '關閉動態桌布';
+
+  @override
+  String get noLiveWallpapers => '未安裝動態桌布應用程式。';
+
+  @override
+  String get liveWallpaperUnsupported => '此裝置無法設定動態桌布。';
 }

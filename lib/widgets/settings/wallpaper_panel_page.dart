@@ -20,6 +20,7 @@ import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/settings/focusable_settings_tile.dart';
 import 'package:flauncher/widgets/settings/gradient_panel_page.dart';
+import 'package:flauncher/widgets/settings/live_wallpaper_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/app_localizations.dart';
@@ -39,6 +40,10 @@ class WallpaperPanelPage extends StatelessWidget {
           Divider(),
           Consumer<SettingsService>(
             builder: (_, settings, __) {
+              // The launcher's own pictures would not show while the live wallpaper does.
+              if (settings.liveWallpaperEnabled) {
+                return const SizedBox.shrink();
+              }
               return RoundedSwitchListTile(
                 autofocus: true,
                 title: Text(localizations.timeBasedWallpaper),
@@ -50,6 +55,9 @@ class WallpaperPanelPage extends StatelessWidget {
           ),
           Consumer<SettingsService>(
             builder: (_, settings, __) {
+              if (settings.liveWallpaperEnabled) {
+                return const SizedBox.shrink();
+              }
               if (settings.timeBasedWallpaperEnabled) {
                 return Column(
                   children: [
@@ -83,6 +91,16 @@ class WallpaperPanelPage extends StatelessWidget {
                 );
               }
             }
+          ),
+          Consumer<SettingsService>(
+            builder: (_, settings, __) => FocusableSettingsTile(
+              key: const Key("live_wallpaper_tile"),
+              autofocus: settings.liveWallpaperEnabled,
+              leading: const Icon(Icons.motion_photos_on),
+              title: Text(localizations.liveWallpaper, style: Theme.of(context).textTheme.bodyMedium),
+              trailing: const Icon(Icons.chevron_right),
+              onPressed: () => Navigator.of(context).pushNamed(LiveWallpaperPage.routeName),
+            ),
           ),
         ],
     );

@@ -495,4 +495,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get clockSize => 'حجم الساعة';
+
+  @override
+  String get liveWallpaper => 'خلفية حية';
+
+  @override
+  String get turnOffLiveWallpaper => 'إيقاف الخلفية الحية';
+
+  @override
+  String get noLiveWallpapers => 'لا توجد تطبيقات خلفيات حية مثبتة.';
+
+  @override
+  String get liveWallpaperUnsupported => 'لا يمكن لهذا الجهاز تعيين خلفيات حية.';
 }

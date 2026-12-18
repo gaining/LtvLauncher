@@ -495,4 +495,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clockSize => 'Clock size';
+
+  @override
+  String get liveWallpaper => 'Live wallpaper';
+
+  @override
+  String get turnOffLiveWallpaper => 'Turn off live wallpaper';
+
+  @override
+  String get noLiveWallpapers => 'No live wallpaper apps are installed.';
+
+  @override
+  String get liveWallpaperUnsupported => 'This device can\'t set live wallpapers.';
 }

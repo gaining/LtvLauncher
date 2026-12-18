@@ -1083,6 +1083,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clock size'**
   String get clockSize;
+
+  /// No description provided for @liveWallpaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Live wallpaper'**
+  String get liveWallpaper;
+
+  /// No description provided for @turnOffLiveWallpaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off live wallpaper'**
+  String get turnOffLiveWallpaper;
+
+  /// No description provided for @noLiveWallpapers.
+  ///
+  /// In en, this message translates to:
+  /// **'No live wallpaper apps are installed.'**
+  String get noLiveWallpapers;
+
+  /// No description provided for @liveWallpaperUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This device can\'t set live wallpapers.'**
+  String get liveWallpaperUnsupported;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

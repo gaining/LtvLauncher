@@ -193,5 +193,9 @@
     "supportUs": "支持我们",
     "gotIt": "知道了",
     "chineseTraditional": "繁体中文",
-    "clockSize": "时钟大小"
+    "clockSize": "时钟大小",
+    "liveWallpaper": "动态壁纸",
+    "turnOffLiveWallpaper": "关闭动态壁纸",
+    "noLiveWallpapers": "未安装动态壁纸应用。",
+    "liveWallpaperUnsupported": "此设备无法设置动态壁纸。"
 }

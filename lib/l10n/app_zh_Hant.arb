@@ -193,5 +193,9 @@
     "supportUs": "支持我們",
     "gotIt": "知道了",
     "chineseTraditional": "繁體中文",
-    "clockSize": "時鐘大小"
+    "clockSize": "時鐘大小",
+    "liveWallpaper": "動態桌布",
+    "turnOffLiveWallpaper": "關閉動態桌布",
+    "noLiveWallpapers": "未安裝動態桌布應用程式。",
+    "liveWallpaperUnsupported": "此裝置無法設定動態桌布。"
 }

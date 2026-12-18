@@ -495,4 +495,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get clockSize => 'Taille de l\'horloge';
+
+  @override
+  String get liveWallpaper => 'Fond d\'écran animé';
+
+  @override
+  String get turnOffLiveWallpaper => 'Désactiver le fond d\'écran animé';
+
+  @override
+  String get noLiveWallpapers => 'Aucune application de fond d\'écran animé n\'est installée.';
+
+  @override
+  String get liveWallpaperUnsupported => 'Cet appareil ne peut pas définir de fonds d\'écran animés.';
 }

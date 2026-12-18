@@ -495,4 +495,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get clockSize => '시계 크기';
+
+  @override
+  String get liveWallpaper => '라이브 배경화면';
+
+  @override
+  String get turnOffLiveWallpaper => '라이브 배경화면 끄기';
+
+  @override
+  String get noLiveWallpapers => '설치된 라이브 배경화면 앱이 없습니다.';
+
+  @override
+  String get liveWallpaperUnsupported => '이 기기에서는 라이브 배경화면을 설정할 수 없습니다.';
 }

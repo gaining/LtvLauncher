@@ -495,4 +495,16 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get clockSize => 'Розмір годинника';
+
+  @override
+  String get liveWallpaper => 'Живі шпалери';
+
+  @override
+  String get turnOffLiveWallpaper => 'Вимкнути живі шпалери';
+
+  @override
+  String get noLiveWallpapers => 'Не встановлено жодного застосунку живих шпалер.';
+
+  @override
+  String get liveWallpaperUnsupported => 'Цей пристрій не підтримує живі шпалери.';
 }

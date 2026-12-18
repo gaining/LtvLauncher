@@ -495,4 +495,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get clockSize => 'Saat boyutu';
+
+  @override
+  String get liveWallpaper => 'Canlı duvar kağıdı';
+
+  @override
+  String get turnOffLiveWallpaper => 'Canlı duvar kağıdını kapat';
+
+  @override
+  String get noLiveWallpapers => 'Yüklü canlı duvar kağıdı uygulaması yok.';
+
+  @override
+  String get liveWallpaperUnsupported => 'Bu cihaz canlı duvar kağıdı ayarlayamaz.';
 }

@@ -495,4 +495,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get clockSize => 'Размер часов';
+
+  @override
+  String get liveWallpaper => 'Живые обои';
+
+  @override
+  String get turnOffLiveWallpaper => 'Отключить живые обои';
+
+  @override
+  String get noLiveWallpapers => 'Приложения живых обоев не установлены.';
+
+  @override
+  String get liveWallpaperUnsupported => 'Это устройство не поддерживает живые обои.';
 }

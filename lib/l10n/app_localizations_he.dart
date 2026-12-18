@@ -495,4 +495,16 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get clockSize => 'גודל השעון';
+
+  @override
+  String get liveWallpaper => 'טפט חי';
+
+  @override
+  String get turnOffLiveWallpaper => 'כיבוי טפט חי';
+
+  @override
+  String get noLiveWallpapers => 'לא מותקנות אפליקציות טפט חי.';
+
+  @override
+  String get liveWallpaperUnsupported => 'מכשיר זה אינו יכול להגדיר טפטים חיים.';
 }

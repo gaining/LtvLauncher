@@ -18,6 +18,7 @@
 
 import 'dart:io';
 import 'dart:async';
+import 'dart:typed_data';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flauncher/flauncher_channel.dart';
@@ -45,6 +46,10 @@ class WallpaperService extends ChangeNotifier {
   ImageProvider?  get wallpaper     => _wallpaper;
   int             get version       => _version;
 
+  /// When true the launcher draws no background of its own: its window is
+  /// transparent and the system (live) wallpaper shows through.
+  bool get liveWallpaperEnabled => _settingsService.liveWallpaperEnabled;
+
   FLauncherGradient get gradient => FLauncherGradients.all.firstWhere(
         (gradient) => gradient.uuid == _settingsService.gradientUuid,
         orElse: () => FLauncherGradients.pitchBlack,
@@ -53,13 +58,20 @@ class WallpaperService extends ChangeNotifier {
   WallpaperService(this._fLauncherChannel, this._settingsService) :
     _wallpaper = null
   {
+    _lastLiveWallpaperEnabled = _settingsService.liveWallpaperEnabled;
     _settingsService.addListener(_onSettingsChanged);
     _init();
   }
 
   bool _lastTimeBasedEnabled = false;
+  bool _lastLiveWallpaperEnabled = false;
 
   void _onSettingsChanged() {
+    final live = _settingsService.liveWallpaperEnabled;
+    if (live != _lastLiveWallpaperEnabled) {
+      _lastLiveWallpaperEnabled = live;
+      notifyListeners();
+    }
     final enabled = _settingsService.timeBasedWallpaperEnabled;
     if (enabled != _lastTimeBasedEnabled) {
       _lastTimeBasedEnabled = enabled;
@@ -198,6 +210,54 @@ class WallpaperService extends ChangeNotifier {
     // Drop the stale wallpaper image so the gradient shows without a restart.
     await _updateWallpaper(force: true);
   }
+
+  Future<List<LiveWallpaper>> getLiveWallpapers() async =>
+      (await _fLauncherChannel.getLiveWallpapers()).map(LiveWallpaper.fromMap).toList();
+
+  /// The component of the live wallpaper the system shows, if any.
+  Future<String?> getCurrentLiveWallpaper() => _fLauncherChannel.getCurrentLiveWallpaper();
+
+  /// Turns live wallpaper mode on and hands [liveWallpaper] to the system, which
+  /// asks the user to confirm. The launcher's window turns transparent when the
+  /// user comes back. Returns false, leaving the mode as it was, if this device
+  /// cannot set live wallpapers.
+  Future<bool> setLiveWallpaper(LiveWallpaper liveWallpaper) async {
+    final wasEnabled = _settingsService.liveWallpaperEnabled;
+    // Saved first: the launcher reads it when it resumes from the system's preview.
+    await _settingsService.setLiveWallpaperEnabled(true);
+    final how = await _fLauncherChannel.setLiveWallpaper(liveWallpaper.component);
+    if (how == 'none' || how == 'unsupported') {
+      if (!wasEnabled) {
+        await _settingsService.setLiveWallpaperEnabled(false);
+      }
+      return false;
+    }
+    return true;
+  }
+
+  /// Back to the launcher's own picture or gradient. The system wallpaper is
+  /// left as it is; the launcher just stops showing it.
+  Future<void> disableLiveWallpaper() async {
+    await _settingsService.setLiveWallpaperEnabled(false);
+    await _fLauncherChannel.applyLiveWallpaperMode();
+  }
+}
+
+class LiveWallpaper {
+  /// Flattened ComponentName of the wallpaper service.
+  final String component;
+  final String packageName;
+  final String label;
+  final Uint8List icon;
+
+  const LiveWallpaper({required this.component, required this.packageName, required this.label, required this.icon});
+
+  factory LiveWallpaper.fromMap(Map<dynamic, dynamic> map) => LiveWallpaper(
+        component: map["component"] as String,
+        packageName: map["packageName"] as String? ?? "",
+        label: map["label"] as String? ?? "",
+        icon: map["icon"] as Uint8List? ?? Uint8List(0),
+      );
 }
 
 class NoFileExplorerException implements Exception {}

@@ -193,5 +193,9 @@
     "supportUs": "हमें सपोर्ट करें",
     "gotIt": "समझ गया",
     "chineseTraditional": "चीनी (पारंपरिक)",
-    "clockSize": "घड़ी का आकार"
+    "clockSize": "घड़ी का आकार",
+    "liveWallpaper": "लाइव वॉलपेपर",
+    "turnOffLiveWallpaper": "लाइव वॉलपेपर बंद करें",
+    "noLiveWallpapers": "कोई लाइव वॉलपेपर ऐप इंस्टॉल नहीं है।",
+    "liveWallpaperUnsupported": "यह डिवाइस लाइव वॉलपेपर सेट नहीं कर सकता।"
 }

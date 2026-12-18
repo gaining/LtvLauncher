@@ -193,5 +193,9 @@
     "supportUs": "Nous soutenir",
     "gotIt": "Compris",
     "chineseTraditional": "Chinois (traditionnel)",
-    "clockSize": "Taille de l'horloge"
+    "clockSize": "Taille de l'horloge",
+    "liveWallpaper": "Fond d'écran animé",
+    "turnOffLiveWallpaper": "Désactiver le fond d'écran animé",
+    "noLiveWallpapers": "Aucune application de fond d'écran animé n'est installée.",
+    "liveWallpaperUnsupported": "Cet appareil ne peut pas définir de fonds d'écran animés."
 }

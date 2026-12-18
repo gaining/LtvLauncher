@@ -193,5 +193,9 @@
     "supportUs": "תמכו בנו",
     "gotIt": "הבנתי",
     "chineseTraditional": "סינית (מסורתית)",
-    "clockSize": "גודל השעון"
+    "clockSize": "גודל השעון",
+    "liveWallpaper": "טפט חי",
+    "turnOffLiveWallpaper": "כיבוי טפט חי",
+    "noLiveWallpapers": "לא מותקנות אפליקציות טפט חי.",
+    "liveWallpaperUnsupported": "מכשיר זה אינו יכול להגדיר טפטים חיים."
 }

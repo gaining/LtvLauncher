@@ -193,5 +193,9 @@
     "supportUs": "Підтримати проєкт",
     "gotIt": "Зрозуміло",
     "chineseTraditional": "Китайська (традиційна)",
-    "clockSize": "Розмір годинника"
+    "clockSize": "Розмір годинника",
+    "liveWallpaper": "Живі шпалери",
+    "turnOffLiveWallpaper": "Вимкнути живі шпалери",
+    "noLiveWallpapers": "Не встановлено жодного застосунку живих шпалер.",
+    "liveWallpaperUnsupported": "Цей пристрій не підтримує живі шпалери."
 }

@@ -158,5 +158,9 @@
     "supportUs": "Podprite nas",
     "gotIt": "Razumem",
     "chineseTraditional": "Kitajščina (tradicionalna)",
-    "clockSize": "Velikost ure"
+    "clockSize": "Velikost ure",
+    "liveWallpaper": "Živo ozadje",
+    "turnOffLiveWallpaper": "Izklopi živo ozadje",
+    "noLiveWallpapers": "Ni nameščenih aplikacij za živa ozadja.",
+    "liveWallpaperUnsupported": "Ta naprava ne more nastaviti živih ozadij."
 }

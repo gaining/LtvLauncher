@@ -495,4 +495,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clockSize => 'Tamanho do relógio';
+
+  @override
+  String get liveWallpaper => 'Papel de parede animado';
+
+  @override
+  String get turnOffLiveWallpaper => 'Desativar papel de parede animado';
+
+  @override
+  String get noLiveWallpapers => 'Nenhum aplicativo de papel de parede animado instalado.';
+
+  @override
+  String get liveWallpaperUnsupported => 'Este dispositivo não pode definir papéis de parede animados.';
 }

@@ -19,6 +19,12 @@
 package com.leanbitlab.ltvL;
 
 import android.app.NotificationManager;
+import android.app.WallpaperInfo;
+import android.app.WallpaperManager;
+import android.os.Bundle;
+import android.os.IBinder;
+import android.service.wallpaper.WallpaperService;
+import android.view.WindowManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -56,6 +62,7 @@ import android.os.RemoteException;
 import android.util.Log;
 
 import io.flutter.embedding.android.FlutterActivity;
+import io.flutter.embedding.android.FlutterActivityLaunchConfigs.BackgroundMode;
 import io.flutter.embedding.engine.FlutterEngine;
 import io.flutter.plugin.common.BinaryMessenger;
 import io.flutter.plugin.common.EventChannel;
@@ -93,6 +100,13 @@ public class MainActivity extends FlutterActivity {
     // Cancelled when the engine is cleaned up: Dart sends no cancel when the activity is destroyed,
     // so static listeners, observers and callbacks would otherwise keep the activity alive.
     private final List<EventChannel.StreamHandler> streamHandlers = new ArrayList<>();
+    // The shared_preferences plugin's file and its "flutter." key prefix; Dart's
+    // SettingsService writes this as "live_wallpaper_enabled".
+    private static final String FLUTTER_PREFERENCES = "FlutterSharedPreferences";
+    private static final String LIVE_WALLPAPER_ENABLED_KEY = "flutter.live_wallpaper_enabled";
+    // Whether this window was created transparent, showing the system wallpaper.
+    // Fixed for the activity's life: Flutter picks its surface when it starts.
+    private boolean liveWallpaperWindow;
 
     /**
      * Runs slow PackageManager / ContentResolver / binder work off the main thread.
@@ -135,6 +149,61 @@ public class MainActivity extends FlutterActivity {
         new EventChannel(messenger, channel).setStreamHandler(handler);
     }
 
+    private boolean isLiveWallpaperEnabled() {
+        return getSharedPreferences(FLUTTER_PREFERENCES, MODE_PRIVATE)
+                .getBoolean(LIVE_WALLPAPER_ENABLED_KEY, false);
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        liveWallpaperWindow = isLiveWallpaperEnabled();
+        super.onCreate(savedInstanceState);
+        if (liveWallpaperWindow) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
+        }
+    }
+
+    /** Transparent only in live wallpaper mode, so other users keep the faster opaque surface. */
+    @NonNull
+    @Override
+    protected BackgroundMode getBackgroundMode() {
+        return liveWallpaperWindow ? BackgroundMode.transparent : BackgroundMode.opaque;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Picking a live wallpaper turns the mode on and then leaves for the system preview:
+        // the window switches to transparent when the user comes back.
+        if (!applyLiveWallpaperMode() && liveWallpaperWindow) {
+            centerWallpaper();
+        }
+    }
+
+    /** Recreates the activity if the live wallpaper setting no longer matches its window. */
+    private boolean applyLiveWallpaperMode() {
+        if (isLiveWallpaperEnabled() == liveWallpaperWindow) {
+            return false;
+        }
+        sMainHandler.post(this::recreate);
+        return true;
+    }
+
+    /** Live wallpapers wider than the screen otherwise start at their left edge. */
+    private void centerWallpaper() {
+        getWindow().getDecorView().post(() -> {
+            IBinder token = getWindow().getDecorView().getWindowToken();
+            if (token == null) {
+                return;
+            }
+            try {
+                WallpaperManager.getInstance(this).setWallpaperOffsets(token, 0.5f, 0.5f);
+            } catch (Exception e) {
+                Log.w("MainActivity", "Could not set wallpaper offsets", e);
+            }
+        });
+    }
+
     @Override
     public void cleanUpFlutterEngine(@NonNull FlutterEngine flutterEngine) {
         for (EventChannel.StreamHandler handler : streamHandlers) {
@@ -175,6 +244,13 @@ public class MainActivity extends FlutterActivity {
                 case "isDefaultLauncher" -> replyAsync(result, this::isDefaultLauncher);
                 case "checkForGetContentAvailability" -> replyAsync(result, this::checkForGetContentAvailability);
                 case "startAmbientMode" -> result.success(startAmbientMode());
+                case "getLiveWallpapers" -> replyAsync(result, this::getLiveWallpapers);
+                case "getCurrentLiveWallpaper" -> replyAsync(result, this::getCurrentLiveWallpaper);
+                case "setLiveWallpaper" -> result.success(setLiveWallpaper(call.arguments()));
+                case "applyLiveWallpaperMode" -> {
+                    applyLiveWallpaperMode();
+                    result.success(null);
+                }
                 case "getActiveNetworkInformation" -> replyAsync(result, this::getActiveNetworkInformation);
                 case "getDailyDataUsage" -> replyUsageAsync(result, this::getDailyDataUsage);
                 case "getWeeklyDataUsage" -> replyUsageAsync(result, this::getWeeklyDataUsage);
@@ -628,6 +704,86 @@ public class MainActivity extends FlutterActivity {
                 .setData(Uri.fromParts("package", packageName, null));
 
         return tryStartActivity(intent);
+    }
+
+    private List<Map<String, Object>> getLiveWallpapers() {
+        PackageManager packageManager = getPackageManager();
+        List<ResolveInfo> services = packageManager.queryIntentServices(
+                new Intent(WallpaperService.SERVICE_INTERFACE), PackageManager.GET_META_DATA);
+
+        List<Map<String, Object>> wallpapers = new ArrayList<>();
+        for (ResolveInfo resolveInfo : services) {
+            WallpaperInfo info;
+            try {
+                info = new WallpaperInfo(this, resolveInfo);
+            } catch (Exception e) {
+                // Broken or missing wallpaper metadata: the system would refuse it too.
+                Log.w("MainActivity", "Skipping live wallpaper " + resolveInfo.serviceInfo.name, e);
+                continue;
+            }
+
+            Map<String, Object> wallpaper = new HashMap<>();
+            wallpaper.put("component", info.getComponent().flattenToString());
+            wallpaper.put("packageName", info.getPackageName());
+            wallpaper.put("label", info.loadLabel(packageManager).toString());
+            byte[] icon = new byte[0];
+            try {
+                Drawable drawable = info.loadIcon(packageManager);
+                if (drawable != null) {
+                    icon = drawableToByteArray(drawable, 96, 96);
+                }
+            } catch (Exception ignored) {
+            }
+            wallpaper.put("icon", icon);
+            wallpapers.add(wallpaper);
+        }
+
+        wallpapers.sort((a, b) -> ((String) a.get("label")).compareToIgnoreCase((String) b.get("label")));
+        return wallpapers;
+    }
+
+    private String getCurrentLiveWallpaper() {
+        try {
+            WallpaperInfo info = WallpaperManager.getInstance(this).getWallpaperInfo();
+            return info == null ? null : info.getComponent().flattenToString();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * Only the system may bind a wallpaper service, so the launcher asks the system to set it.
+     * Many Android TV builds ship without the live wallpaper picker; the wallpaper's own app,
+     * which usually has a "Set wallpaper" button, is the last resort.
+     */
+    private String setLiveWallpaper(String component) {
+        ComponentName componentName = component == null ? null : ComponentName.unflattenFromString(component);
+        if (componentName == null) {
+            return "none";
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            try {
+                if (!WallpaperManager.getInstance(this).isWallpaperSupported()) {
+                    return "unsupported";
+                }
+            } catch (Exception e) {
+                return "unsupported";
+            }
+        }
+
+        Intent preview = new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+                .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, componentName);
+        if (tryStartActivity(preview)) {
+            return "preview";
+        }
+        if (tryStartActivity(new Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))) {
+            return "chooser";
+        }
+        if (launchApp(componentName.getPackageName())) {
+            return "app";
+        }
+        return "none";
     }
 
     private boolean checkForGetContentAvailability() {

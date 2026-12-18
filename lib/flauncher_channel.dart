@@ -155,6 +155,52 @@ class FLauncherChannel {
 
   Future<void> startAmbientMode() async => await _methodChannel.invokeMethod("startAmbientMode");
 
+  /// Installed live wallpapers: maps of `component` (flattened ComponentName),
+  /// `packageName`, `label` and `icon` (PNG bytes, may be empty).
+  Future<List<Map<dynamic, dynamic>>> getLiveWallpapers() async {
+    try {
+      final List<dynamic>? list = await _methodChannel.invokeMethod("getLiveWallpapers");
+      return list?.cast<Map<dynamic, dynamic>>() ?? const [];
+    } catch (e) {
+      _logError('getLiveWallpapers', e);
+      return const [];
+    }
+  }
+
+  /// The flattened component of the live wallpaper the system shows, or null
+  /// when it shows a still picture (or has no wallpaper service).
+  Future<String?> getCurrentLiveWallpaper() async {
+    try {
+      return await _methodChannel.invokeMethod<String>("getCurrentLiveWallpaper");
+    } catch (e) {
+      _logError('getCurrentLiveWallpaper', e);
+      return null;
+    }
+  }
+
+  /// Asks the system to set the live wallpaper [component]. Returns how:
+  /// `preview` (the system preview, where the user confirms), `chooser` (the
+  /// system list of live wallpapers), `app` (the wallpaper's own app, for
+  /// devices without a live wallpaper picker) or `none`.
+  Future<String> setLiveWallpaper(String component) async {
+    try {
+      return await _methodChannel.invokeMethod<String>("setLiveWallpaper", component) ?? 'none';
+    } catch (e) {
+      _logError('setLiveWallpaper', e);
+      return 'none';
+    }
+  }
+
+  /// Restarts the launcher's window if the live wallpaper setting no longer
+  /// matches it: the window's transparency is fixed when it is created.
+  Future<void> applyLiveWallpaperMode() async {
+    try {
+      await _methodChannel.invokeMethod("applyLiveWallpaperMode");
+    } catch (e) {
+      _logError('applyLiveWallpaperMode', e);
+    }
+  }
+
   void addAppsChangedListener(void Function(Map<String, dynamic>) listener) =>
       _appsEventChannel.receiveBroadcastStream().listen((event) {
         Map<dynamic, dynamic> eventMap = event;

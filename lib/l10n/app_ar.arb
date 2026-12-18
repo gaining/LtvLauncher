@@ -193,5 +193,9 @@
     "supportUs": "ادعمنا",
     "gotIt": "حسنًا",
     "chineseTraditional": "الصينية (التقليدية)",
-    "clockSize": "حجم الساعة"
+    "clockSize": "حجم الساعة",
+    "liveWallpaper": "خلفية حية",
+    "turnOffLiveWallpaper": "إيقاف الخلفية الحية",
+    "noLiveWallpapers": "لا توجد تطبيقات خلفيات حية مثبتة.",
+    "liveWallpaperUnsupported": "لا يمكن لهذا الجهاز تعيين خلفيات حية."
 }

@@ -193,5 +193,9 @@
     "supportUs": "Apoie-nos",
     "gotIt": "Entendi",
     "chineseTraditional": "Chinês (tradicional)",
-    "clockSize": "Tamanho do relógio"
+    "clockSize": "Tamanho do relógio",
+    "liveWallpaper": "Papel de parede animado",
+    "turnOffLiveWallpaper": "Desativar papel de parede animado",
+    "noLiveWallpapers": "Nenhum aplicativo de papel de parede animado instalado.",
+    "liveWallpaperUnsupported": "Este dispositivo não pode definir papéis de parede animados."
 }

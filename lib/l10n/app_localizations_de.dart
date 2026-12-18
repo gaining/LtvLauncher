@@ -495,4 +495,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get clockSize => 'Uhrgröße';
+
+  @override
+  String get liveWallpaper => 'Live-Hintergrund';
+
+  @override
+  String get turnOffLiveWallpaper => 'Live-Hintergrund ausschalten';
+
+  @override
+  String get noLiveWallpapers => 'Keine Live-Hintergrund-Apps installiert.';
+
+  @override
+  String get liveWallpaperUnsupported => 'Dieses Gerät kann keine Live-Hintergründe festlegen.';
 }

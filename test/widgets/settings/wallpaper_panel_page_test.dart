@@ -19,6 +19,7 @@
 import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/settings/gradient_panel_page.dart';
+import 'package:flauncher/widgets/settings/live_wallpaper_page.dart';
 import 'package:flauncher/widgets/settings/wallpaper_panel_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -50,6 +51,29 @@ void main() {
     expect(find.byKey(Key("GradientPanelPage")), findsOneWidget);
   }, skip: true);
 
+  testWidgets("'Live wallpaper' navigates to LiveWallpaperPage", (tester) async {
+    final settingsService = MockSettingsService();
+    final wallpaperService = MockWallpaperService();
+
+    await _pumpWidgetWithProviders(tester, settingsService, wallpaperService);
+
+    await tester.tap(find.text("Live wallpaper"));
+    await tester.pumpAndSettle();
+    expect(find.byKey(Key("LiveWallpaperPage")), findsOneWidget);
+  });
+
+  testWidgets("hides the launcher's own wallpaper options while live wallpaper is on", (tester) async {
+    final settingsService = MockSettingsService();
+    final wallpaperService = MockWallpaperService();
+
+    await _pumpWidgetWithProviders(tester, settingsService, wallpaperService, liveWallpaper: true);
+
+    expect(find.text("Picture"), findsNothing);
+    expect(find.text("Gradient"), findsNothing);
+    expect(find.text("Time based wallpaper"), findsNothing);
+    expect(find.text("Live wallpaper"), findsOneWidget);
+  });
+
   group("'Custom'", () {
     testWidgets("opens file explorer if available", (tester) async {
       final settingsService = MockSettingsService();
@@ -80,9 +104,11 @@ void main() {
 Future<void> _pumpWidgetWithProviders(
   WidgetTester tester,
   SettingsService settingsService,
-  WallpaperService wallpaperService,
-) async {
+  WallpaperService wallpaperService, {
+  bool liveWallpaper = false,
+}) async {
   when(settingsService.timeBasedWallpaperEnabled).thenReturn(false);
+  when(settingsService.liveWallpaperEnabled).thenReturn(liveWallpaper);
   await tester.pumpWidget(
     MultiProvider(
       providers: [
@@ -98,6 +124,7 @@ Future<void> _pumpWidgetWithProviders(
         supportedLocales: AppLocalizations.supportedLocales,
         routes: {
           GradientPanelPage.routeName: (_) => Container(key: Key("GradientPanelPage")),
+          LiveWallpaperPage.routeName: (_) => Container(key: Key("LiveWallpaperPage")),
         },
         home: Scaffold(body: WallpaperPanelPage()),
       ),

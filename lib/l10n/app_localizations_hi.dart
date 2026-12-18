@@ -495,4 +495,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get clockSize => 'घड़ी का आकार';
+
+  @override
+  String get liveWallpaper => 'लाइव वॉलपेपर';
+
+  @override
+  String get turnOffLiveWallpaper => 'लाइव वॉलपेपर बंद करें';
+
+  @override
+  String get noLiveWallpapers => 'कोई लाइव वॉलपेपर ऐप इंस्टॉल नहीं है।';
+
+  @override
+  String get liveWallpaperUnsupported => 'यह डिवाइस लाइव वॉलपेपर सेट नहीं कर सकता।';
 }

@@ -55,6 +55,9 @@
         <intent>
             <action android:name="com.google.android.pano.action.SLEEP" />
         </intent>
+        <intent>
+            <action android:name="android.service.wallpaper.WallpaperService" />
+        </intent>
     </queries>
 
     <application

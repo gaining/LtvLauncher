@@ -46,6 +46,9 @@ const String _accentColorKey = "accent_color";
 const String _screensaverClockStyleKey = "screensaver_clock_style";
 const String _screensaverAnimationStyleKey = "screensaver_animation_style";
 const String _timeBasedWallpaperEnabledKey = "time_based_wallpaper_enabled";
+// Also read natively by MainActivity (as "flutter.live_wallpaper_enabled") to pick
+// a transparent window before Flutter starts: keep both names in step.
+const String _liveWallpaperEnabledKey = "live_wallpaper_enabled";
 const String _showInputsWidgetInStatusBarKey = "show_inputs_widget_in_status_bar";
 const String _showContinueWatchingKey = "show_continue_watching";
 const String _continueWatchingCardSizeKey = "continue_watching_card_size";
@@ -127,6 +130,7 @@ class SettingsService extends ChangeNotifier {
   late String _screensaverClockStyle;
   late String _screensaverAnimationStyle;
   late bool _timeBasedWallpaperEnabled;
+  late bool _liveWallpaperEnabled;
   late bool _showInputsWidgetInStatusBar;
   late bool _showContinueWatching;
   late String _continueWatchingCardSize;
@@ -261,6 +265,7 @@ class SettingsService extends ChangeNotifier {
     _screensaverClockStyle = _sharedPreferences.getString(_screensaverClockStyleKey) ?? "minimal";
     _screensaverAnimationStyle = _sharedPreferences.getString(_screensaverAnimationStyleKey) ?? SCREENSAVER_ANIMATION_BOUNCE;
     _timeBasedWallpaperEnabled = _sharedPreferences.getBool(_timeBasedWallpaperEnabledKey) ?? false;
+    _liveWallpaperEnabled = _sharedPreferences.getBool(_liveWallpaperEnabledKey) ?? false;
     _showInputsWidgetInStatusBar = _sharedPreferences.getBool(_showInputsWidgetInStatusBarKey) ?? true;
     _showContinueWatching = _sharedPreferences.getBool(_showContinueWatchingKey) ?? false;
     _continueWatchingCardSize = _sharedPreferences.getString(_continueWatchingCardSizeKey) ?? "normal";
@@ -518,6 +523,16 @@ class SettingsService extends ChangeNotifier {
   Future<void> setTimeBasedWallpaperEnabled(bool enabled) async {
     await _sharedPreferences.setBool(_timeBasedWallpaperEnabledKey, enabled);
     _timeBasedWallpaperEnabled = enabled;
+    notifyListeners();
+  }
+
+  /// Whether the launcher shows the system (live) wallpaper behind the apps
+  /// instead of its own picture or gradient.
+  bool get liveWallpaperEnabled => _liveWallpaperEnabled;
+
+  Future<void> setLiveWallpaperEnabled(bool enabled) async {
+    await _sharedPreferences.setBool(_liveWallpaperEnabledKey, enabled);
+    _liveWallpaperEnabled = enabled;
     notifyListeners();
   }
 

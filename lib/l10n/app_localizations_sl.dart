@@ -495,4 +495,16 @@ class AppLocalizationsSl extends AppLocalizations {
 
   @override
   String get clockSize => 'Velikost ure';
+
+  @override
+  String get liveWallpaper => 'Živo ozadje';
+
+  @override
+  String get turnOffLiveWallpaper => 'Izklopi živo ozadje';
+
+  @override
+  String get noLiveWallpapers => 'Ni nameščenih aplikacij za živa ozadja.';
+
+  @override
+  String get liveWallpaperUnsupported => 'Ta naprava ne more nastaviti živih ozadij.';
 }

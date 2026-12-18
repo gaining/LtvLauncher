@@ -195,7 +195,11 @@ class _FLauncherState extends State<FLauncher> {
 
   Widget _wallpaper(BuildContext context, WallpaperService wallpaperService) {
     Widget background;
-    if (wallpaperService.wallpaper != null) {
+    if (wallpaperService.liveWallpaperEnabled) {
+      // The window is transparent: the system's live wallpaper shows through.
+      background = const SizedBox.expand(key: Key("background_live"));
+    }
+    else if (wallpaperService.wallpaper != null) {
       final physicalSize = MediaQuery.sizeOf(context);
       background = Image(
         image: wallpaperService.wallpaper!,

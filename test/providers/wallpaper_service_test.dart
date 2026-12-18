@@ -44,6 +44,7 @@ void main() {
       final fLauncherChannel = MockFLauncherChannel();
       final settingsService = MockSettingsService();
       when(settingsService.timeBasedWallpaperEnabled).thenReturn(false);
+      when(settingsService.liveWallpaperEnabled).thenReturn(false);
       when(imagePicker.pickImage(source: ImageSource.gallery)).thenAnswer((_) => Future.value(pickedFile));
       when(fLauncherChannel.checkForGetContentAvailability()).thenAnswer((_) => Future.value(true));
       final wallpaperService = WallpaperService(fLauncherChannel, settingsService);
@@ -62,6 +63,7 @@ void main() {
       when(fLauncherChannel.checkForGetContentAvailability()).thenAnswer((_) => Future.value(false));
       final settingsService = MockSettingsService();
       when(settingsService.timeBasedWallpaperEnabled).thenReturn(false);
+      when(settingsService.liveWallpaperEnabled).thenReturn(false);
       final wallpaperService = WallpaperService(fLauncherChannel, settingsService);
       await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
 
@@ -74,6 +76,7 @@ void main() {
     final fLauncherChannel = MockFLauncherChannel();
     final settingsService = MockSettingsService();
       when(settingsService.timeBasedWallpaperEnabled).thenReturn(false);
+      when(settingsService.liveWallpaperEnabled).thenReturn(false);
     final wallpaperService = WallpaperService(fLauncherChannel, settingsService);
 
     await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
@@ -86,6 +89,7 @@ void main() {
   test("setGradient turns time based wallpaper off", () async {
     final settingsService = MockSettingsService();
     when(settingsService.timeBasedWallpaperEnabled).thenReturn(true);
+    when(settingsService.liveWallpaperEnabled).thenReturn(false);
     final wallpaperService =
         WallpaperService(MockFLauncherChannel(), settingsService);
     await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
@@ -96,11 +100,118 @@ void main() {
     wallpaperService.dispose();
   });
 
+  group("live wallpaper", () {
+    const component = "org.example.wallpaper/.LiveService";
+    final liveWallpaper = LiveWallpaper(
+        component: component, packageName: "org.example.wallpaper", label: "Lanterns", icon: Uint8List(0));
+
+    MockSettingsService mkSettings({bool live = false}) {
+      final settingsService = MockSettingsService();
+      when(settingsService.timeBasedWallpaperEnabled).thenReturn(false);
+      when(settingsService.liveWallpaperEnabled).thenReturn(live);
+      return settingsService;
+    }
+
+    test("liveWallpaperEnabled follows settings", () async {
+      final wallpaperService = WallpaperService(MockFLauncherChannel(), mkSettings(live: true));
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+
+      expect(wallpaperService.liveWallpaperEnabled, true);
+    });
+
+    test("notifies listeners when live wallpaper is turned on", () async {
+      final settingsService = mkSettings();
+      final wallpaperService = WallpaperService(MockFLauncherChannel(), settingsService);
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+      final onSettingsChanged = verify(settingsService.addListener(captureAny)).captured.single as void Function();
+      var notified = 0;
+      wallpaperService.addListener(() => notified++);
+
+      when(settingsService.liveWallpaperEnabled).thenReturn(true);
+      onSettingsChanged();
+      onSettingsChanged(); // unrelated setting change: no second notification
+
+      expect(notified, 1);
+    });
+
+    test("getLiveWallpapers maps the channel's data", () async {
+      final fLauncherChannel = MockFLauncherChannel();
+      when(fLauncherChannel.getLiveWallpapers()).thenAnswer((_) async => [
+            {"component": component, "packageName": "org.example.wallpaper", "label": "Lanterns", "icon": Uint8List(0)}
+          ]);
+      final wallpaperService = WallpaperService(fLauncherChannel, mkSettings());
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+
+      final wallpapers = await wallpaperService.getLiveWallpapers();
+
+      expect(wallpapers.single.component, component);
+      expect(wallpapers.single.label, "Lanterns");
+    });
+
+    test("setLiveWallpaper turns the mode on before asking the system", () async {
+      final fLauncherChannel = MockFLauncherChannel();
+      when(fLauncherChannel.setLiveWallpaper(component)).thenAnswer((_) async => "preview");
+      final settingsService = mkSettings();
+      final wallpaperService = WallpaperService(fLauncherChannel, settingsService);
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+
+      expect(await wallpaperService.setLiveWallpaper(liveWallpaper), true);
+
+      verifyInOrder([
+        settingsService.setLiveWallpaperEnabled(true),
+        fLauncherChannel.setLiveWallpaper(component),
+      ]);
+      verifyNever(settingsService.setLiveWallpaperEnabled(false));
+    });
+
+    test("setLiveWallpaper turns the mode back off when the device can't set it", () async {
+      final fLauncherChannel = MockFLauncherChannel();
+      when(fLauncherChannel.setLiveWallpaper(component)).thenAnswer((_) async => "unsupported");
+      final settingsService = mkSettings();
+      final wallpaperService = WallpaperService(fLauncherChannel, settingsService);
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+
+      expect(await wallpaperService.setLiveWallpaper(liveWallpaper), false);
+
+      verifyInOrder([
+        settingsService.setLiveWallpaperEnabled(true),
+        settingsService.setLiveWallpaperEnabled(false),
+      ]);
+    });
+
+    test("setLiveWallpaper keeps the mode on when it already was", () async {
+      final fLauncherChannel = MockFLauncherChannel();
+      when(fLauncherChannel.setLiveWallpaper(component)).thenAnswer((_) async => "none");
+      final settingsService = mkSettings(live: true);
+      final wallpaperService = WallpaperService(fLauncherChannel, settingsService);
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+
+      expect(await wallpaperService.setLiveWallpaper(liveWallpaper), false);
+
+      verifyNever(settingsService.setLiveWallpaperEnabled(false));
+    });
+
+    test("disableLiveWallpaper saves the setting, then restarts the window", () async {
+      final fLauncherChannel = MockFLauncherChannel();
+      final settingsService = mkSettings(live: true);
+      final wallpaperService = WallpaperService(fLauncherChannel, settingsService);
+      await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());
+
+      await wallpaperService.disableLiveWallpaper();
+
+      verifyInOrder([
+        settingsService.setLiveWallpaperEnabled(false),
+        fLauncherChannel.applyLiveWallpaperMode(),
+      ]);
+    });
+  });
+
   group("getGradient", () {
     test("without uuid from settings", () async {
       final fLauncherChannel = MockFLauncherChannel();
       final settingsService = MockSettingsService();
       when(settingsService.timeBasedWallpaperEnabled).thenReturn(false);
+      when(settingsService.liveWallpaperEnabled).thenReturn(false);
       final wallpaperService = WallpaperService(fLauncherChannel, settingsService);
       when(settingsService.gradientUuid).thenReturn(null);
 
@@ -114,6 +225,7 @@ void main() {
       final fLauncherChannel = MockFLauncherChannel();
       final settingsService = MockSettingsService();
       when(settingsService.timeBasedWallpaperEnabled).thenReturn(false);
+      when(settingsService.liveWallpaperEnabled).thenReturn(false);
       final wallpaperService = WallpaperService(fLauncherChannel, settingsService);
       when(settingsService.gradientUuid).thenReturn(FLauncherGradients.grassShampoo.uuid);
       await untilCalled(pathProviderPlatform.getApplicationDocumentsPath());

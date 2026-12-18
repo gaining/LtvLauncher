@@ -193,5 +193,9 @@
     "supportUs": "Bizi destekleyin",
     "gotIt": "Anladım",
     "chineseTraditional": "Çince (Geleneksel)",
-    "clockSize": "Saat boyutu"
+    "clockSize": "Saat boyutu",
+    "liveWallpaper": "Canlı duvar kağıdı",
+    "turnOffLiveWallpaper": "Canlı duvar kağıdını kapat",
+    "noLiveWallpapers": "Yüklü canlı duvar kağıdı uygulaması yok.",
+    "liveWallpaperUnsupported": "Bu cihaz canlı duvar kağıdı ayarlayamaz."
 }

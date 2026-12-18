@@ -495,4 +495,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get clockSize => '時計のサイズ';
+
+  @override
+  String get liveWallpaper => 'ライブ壁紙';
+
+  @override
+  String get turnOffLiveWallpaper => 'ライブ壁紙をオフにする';
+
+  @override
+  String get noLiveWallpapers => 'ライブ壁紙アプリがインストールされていません。';
+
+  @override
+  String get liveWallpaperUnsupported => 'このデバイスではライブ壁紙を設定できません。';
 }

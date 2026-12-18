@@ -18,9 +18,13 @@
 **A fast, private and customizable open-source launcher for Android TV.**<br>
 Forked from [FLauncher](https://github.com/osrosal/flauncher) (originally by [etienn01](https://gitlab.com/flauncher/flauncher)). No ads, no tracking and full D-pad remote control.
 
-[Download](#download) • [Features](#features) • [Setup](#setup) • [More LeanBitLab apps](#more-leanbitlab-apps) • [Support](#support)
+[Download](#download) • [Features](#features) • [Live wallpapers](#live-wallpapers) • [Setup](#setup) • [More LeanBitLab apps](#more-leanbitlab-apps) • [Support](#support)
 
 </div>
+
+> [!NOTE]
+> **This fork adds live wallpaper support** on top of [the original LTvLauncher](https://github.com/leanbitlab-org/LtvLauncher): any installed Android live wallpaper app can play behind your apps. See [Live wallpapers](#live-wallpapers).
+> The download links below point to the original project's releases, which **don't** include this feature. Build this fork from source to get it.
 
 <p align="center">
   <img src="docs/images/screenshot_1.png" width="18%" alt="Home screen"/>
@@ -40,6 +44,7 @@ Forked from [FLauncher](https://github.com/osrosal/flauncher) (originally by [et
 - **Continue Watching**: recency-sorted Watch Next media cards that automatically adapt to your active theme.
 - **Status bar and weather**: Breezy Weather and Open-Meteo forecasts, rain alerts, a daily network data tracker and a quick WiFi shortcut.
 - **System notifications**: floating remote-friendly overlays across any TV app, with a dedicated drawer and blocked apps manager.
+- **Live wallpapers** *(this fork)*: show any installed Android live wallpaper app behind your apps.
 - **Themes and OLED care**: 4 card styles, accent colors, day/night wallpapers, custom banners and an OLED burn-in protection screensaver.
 - **TV inputs and remap**: switch HDMI and AV inputs directly, with a built-in accessibility service to fix the Home button on Google TV and Fire TV.
 
@@ -71,9 +76,23 @@ Install directly on TV devices using the Downloader app with quick code **725982
 | **Continue Watching** | Smart recency sorting for Watch Next program cards, theme-adaptive cards with focus indicators, clean toggle in settings |
 | **Status bar & weather** | Breezy Weather and Open-Meteo forecasts, auto Kelvin conversion, precipitation warnings, daily network data tracker, WiFi shortcut |
 | **Notifications** | Global floating overlay across any app, remote-friendly notification drawer, D-pad blocked apps manager |
+| **Live wallpapers** *(this fork)* | Lists installed live wallpaper apps, opens the system preview to set one, shows it animated behind your apps; turn it off to get your picture or gradient back |
 | **Look & feel** | 4 visual themes (Modern, Premium, Classic, Capsule), accent color engine, day/night and OLED black backgrounds, custom banners |
 | **TV inputs & accessibility** | Hardware input source selector (HDMI/AV), built-in Home Button Fix, OLED burn-in protection screensaver, navigation sound feedback |
 | **Management & privacy** | Zero analytics or network telemetry, timestamped configuration backup and restore, category reordering and grid/row layouts |
+
+## Live wallpapers
+
+*Added in this fork, not in the original LTvLauncher.*
+
+1. Install a live wallpaper app on your TV device (any app that provides an Android live wallpaper).
+2. In the launcher, open **Settings → Interface → Wallpaper → Live wallpaper**.
+3. Pick a wallpaper. Android's live wallpaper preview opens: press **Set wallpaper**.
+4. Back on the home screen, the launcher restarts once and the wallpaper plays behind your apps.
+
+To go back to your picture or gradient, choose **Turn off live wallpaper** on the same page. While live wallpaper is on, the picture, gradient and day/night options are hidden because they wouldn't be visible.
+
+**Device support:** the TV needs Android's live wallpaper service. If the device has no live wallpaper preview screen, the launcher opens the wallpaper's own app instead, which usually has its own "Set wallpaper" button. On devices where live wallpapers are switched off entirely, the launcher shows a message saying so.
 
 ## Setup
 
